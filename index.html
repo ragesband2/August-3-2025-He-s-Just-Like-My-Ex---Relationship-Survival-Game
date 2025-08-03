@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>He's Just Like My Ex - Relationship Survival Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            color: #e63946;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-subtitle {
+            font-size: 1.2rem;
+            color: #1d3557;
+            margin-bottom: 20px;
+        }
+
+        .level-indicator {
+            background-color: #1d3557;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .life-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .life {
+            color: #e63946;
+            font-size: 2rem;
+            margin: 0 5px;
+        }
+
+        .scenario-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .scenario-text {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background-color: #457b9d;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .choice-btn:hover {
+            background-color: #1d3557;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .choice-btn.danger {
+            background-color: #e63946;
+        }
+
+        .choice-btn.danger:hover {
+            background-color: #c1121f;
+        }
+
+        .choice-btn.success {
+            background-color: #2a9d8f;
+        }
+
+        .choice-btn.success:hover {
+            background-color: #1d7874;
+        }
+
+        .result-container {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            text-align: center;
+        }
+
+        .result-positive {
+            background-color: rgba(42, 157, 143, 0.2);
+            color: #1d7874;
+        }
+
+        .result-negative {
+            background-color: rgba(230, 57, 70, 0.2);
+            color: #c1121f;
+        }
+
+        .result-neutral {
+            background-color: rgba(69, 123, 157, 0.2);
+            color: #1d3557;
+        }
+
+        .next-level-btn {
+            background-color: #f1faee;
+            color: #1d3557;
+            border: 2px solid #1d3557;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-level-btn:hover {
+            background-color: #1d3557;
+            color: white;
+        }
+
+        .game-over {
+            text-align: center;
+            display: none;
+        }
+
+        .game-over h2 {
+            font-size: 2.5rem;
+            color: #e63946;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background-color: #e63946;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background-color: #c1121f;
+            transform: scale(1.05);
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #1d3557;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sound-toggle:hover {
+            background-color: #457b9d;
+        }
+
+        .ai-voice-indicator {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background-color: #1d3557;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: none;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #2a9d8f;
+            width: 1%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <button class="sound-toggle" id="soundToggle">🔊</button>
+        <div class="ai-voice-indicator" id="aiVoiceIndicator">AI Speaking...</div>
+        
+        <div class="game-header">
+            <h1 class="game-title">He's Just Like My Ex</h1>
+            <p class="game-subtitle">A Relationship Survival Game</p>
+            <div class="level-indicator">Level <span id="currentLevel">1</span> of 100</div>
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="life-container">
+            <div class="life" id="life1">❤️</div>
+            <div class="life" id="life2">❤️</div>
+            <div class="life" id="life3">❤️</div>
+        </div>
+
+        <div id="gameContent">
+            <div class="scenario-container">
+                <p class="scenario-text" id="scenarioText">Loading scenario...</p>
+                <div class="choices-container" id="choicesContainer">
+                    <!-- Choices will be dynamically added here -->
+                </div>
+            </div>
+            <div class="result-container" id="resultContainer">
+                <p id="resultText"></p>
+                <button class="next-level-btn" id="nextLevelBtn">Next Level</button>
+            </div>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2>Game Over!</h2>
+            <p>You've run out of lives. Remember, sometimes it's better to move on than to go back to the past.</p>
+            <p>You reached level <span id="finalLevel">1</span>.</p>
+            <button class="restart-btn" id="restartBtn">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentLevel = 1;
+        let lives = 3;
+        let soundEnabled = true;
+
+        // Sound effects
+        const sounds = {
+            positive: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            negative: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            neutral: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            gameOver: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            nextLevel: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE')
+        };
+
+        // Game scenarios (100 levels)
+        const gameScenarios = [
+            // Level 1
+            {
+                scenario: "Your ex just texted you saying 'I miss you'. They want to meet up for coffee.",
+                choices: [
+                    { text: "Agree to meet up", result: "You met up and fell back into old patterns. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Politely decline and suggest staying friends", result: "You set healthy boundaries. Good move!", effect: "positive", lifeChange: 0 },
+                    { text: "Ignore the message completely", result: "Sometimes silence speaks volumes. You're moving on.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 2
+            {
+                scenario: "Your friend introduces you to someone new, but they remind you of your ex.",
+                choices: [
+                    { text: "Give them a chance anyway", result: "Everyone deserves a fair chance. You might be surprised!", effect: "positive", lifeChange: 0 },
+                    { text: "Immediately reject them", result: "You might be missing out on someone great because of your past.", effect: "negative", lifeChange: -1 },
+                    { text: "Explain the situation to your friend", result: "Honesty is the best policy. Your friend understands.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 3
+            {
+                scenario: "You see your ex with someone new on social media.",
+                choices: [
+                    { text: "Unfollow them immediately", result: "Out of sight, out of mind. Smart move for your healing.", effect: "positive", lifeChange: 0 },
+                    { text: "Stalk all their posts and new partner", result: "This is only hurting you more. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Reach out to congratulate them", result: "You're taking the high road. Very mature of you.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 4
+            {
+                scenario: "Your ex wants their stuff back, but it means meeting in person.",
+                choices: [
+                    { text: "Arrange a public meeting to exchange items", result: "You handled this maturely and safely.", effect: "positive", lifeChange: 0 },
+                    { text: "Mail their items back with no note", result: "No drama, no contact. Efficient and clean.", effect: "neutral", lifeChange: 0 },
+                    { text: "Invite them over to 'talk' while returning items", result: "This is a slippery slope back to old patterns. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 5
+            {
+                scenario: "A third party shows interest in you while you're still healing from your ex.",
+                choices: [
+                    { text: "Explain you're not ready to date yet", result: "Honesty is appreciated. You're respecting your own healing process.", effect: "positive", lifeChange: 0 },
+                    { text: "Jump into a new relationship to forget your ex", result: "Rebound relationships rarely work out. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Keep them as a friend while you figure things out", result: "Taking time to build a friendship first is wise.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 6
+            {
+                scenario: "Your ex's friend reaches out to you, saying they've always had feelings for you.",
+                choices: [
+                    { text: "Politely decline, citing loyalty to your ex", result: "You're showing respect for your past relationship.", effect: "neutral", lifeChange: 0 },
+                    { text: "Explore this new connection", result: "Sometimes new opportunities come from unexpected places.", effect: "positive", lifeChange: 0 },
+                    { text: "Tell your ex immediately", result: "This could create unnecessary drama. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 7
+            {
+                scenario: "You're at a party and your ex is there with their new partner.",
+                choices: [
+                    { text: "Leave the party to avoid awkwardness", result: "You're prioritizing your peace of mind.", effect: "neutral", lifeChange: 0 },
+                    { text: "Approach them confidently and say hello", result: "You're showing maturity and confidence. Good for you!", effect: "positive", lifeChange: 0 },
+                    { text: "Get drunk and make a scene", result: "This will only embarrass you and set back your healing. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 8
+            {
+                scenario: "Your ex sends you a long apology message for everything that went wrong.",
+                choices: [
+                    { text: "Accept the apology and move forward", result: "Forgiveness is powerful, but moving forward doesn't mean getting back together.", effect: "positive", lifeChange: 0 },
+                    { text: "Ignore the message", result: "Sometimes silence is your answer. You're protecting yourself.", effect: "neutral", lifeChange: 0 },
+                    { text: "Respond with anger and blame", result: "Holding onto anger only hurts you more. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 9
+            {
+                scenario: "You find out your ex is spreading rumors about you.",
+                choices: [
+                    { text: "Confront them directly", result: "Addressing the issue head-on can be empowering.", effect: "positive", lifeChange: 0 },
+                    { text: "Spread rumors back", result: "Fighting fire with fire only creates more flames. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Rise above it and focus on your own life", result: "Living well is the best revenge. You're taking the high road.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 10
+            {
+                scenario: "Your ex asks if you want to get back together, promising they've changed.",
+                choices: [
+                    { text: "Say no, you've moved on", result: "You're staying true to your healing journey. Well done!", effect: "positive", lifeChange: 0 },
+                    { text: "Give them another chance", result: "People can change, but be cautious. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask for time to think about it", result: "Taking time to consider important decisions is wise.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 11
+            {
+                scenario: "Your ex shows up unannounced at your workplace.",
+                choices: [
+                    { text: "Ask them to leave politely", result: "You're setting clear boundaries. Good for you!", effect: "positive", lifeChange: 0 },
+                    { text: "Take a break to talk with them", result: "This could blur professional boundaries. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ignore them completely", result: "Sometimes ignoring is the best policy.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 12
+            {
+                scenario: "A mutual friend invites you both to the same event.",
+                choices: [
+                    { text: "Decline the invitation", result: "You're avoiding potential drama. Smart move.", effect: "neutral", lifeChange: 0 },
+                    { text: "Attend but prepare to leave if uncomfortable", result: "You're being proactive about your comfort level.", effect: "positive", lifeChange: 0 },
+                    { text: "Ask the friend to uninvite your ex", result: "This puts your friend in an awkward position. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 13
+            {
+                scenario: "Your ex's family member reaches out to check on you.",
+                choices: [
+                    { text: "Have a brief, polite conversation", result: "You're maintaining connections without overstepping.", effect: "positive", lifeChange: 0 },
+                    { text: "Share all your feelings about the breakup", result: "This could create family drama. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Politely decline to engage", result: "You're protecting your emotional boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 14
+            {
+                scenario: "You discover your ex has been asking your friends about you.",
+                choices: [
+                    { text: "Ask your friends not to share information", result: "You're controlling your narrative. Wise choice.", effect: "positive", lifeChange: 0 },
+                    { text: "Confront your ex about it", result: "This might escalate the situation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ignore it and hope it stops", result: "Sometimes inaction is the best action.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 15
+            {
+                scenario: "Your ex sends you a gift on your birthday.",
+                choices: [
+                    { text: "Return the gift with a thank you note", result: "You're acknowledging the gesture without reopening doors.", effect: "positive", lifeChange: 0 },
+                    { text: "Accept the gift and reach out to thank them", result: "This could restart communication you're avoiding. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Donate the gift without acknowledging it", result: "You're moving forward without drama.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 16
+            {
+                scenario: "You run into your ex at your favorite restaurant.",
+                choices: [
+                    { text: "Acknowledge them briefly and move to another table", result: "You're being polite while protecting your space.", effect: "positive", lifeChange: 0 },
+                    { text: "Leave the restaurant", result: "You're prioritizing your peace of mind.", effect: "neutral", lifeChange: 0 },
+                    { text: "Invite them to join you", result: "This could reopen old wounds. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 17
+            {
+                scenario: "Your ex posts a throwback photo of you two on social media.",
+                choices: [
+                    { text: "Unfollow or mute them", result: "You're protecting your mental space. Good move.", effect: "positive", lifeChange: 0 },
+                    { text: "Comment on the post", result: "This could reignite conversations you're avoiding. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ignore it and continue scrolling", result: "You're choosing not to engage. Wise choice.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 18
+            {
+                scenario: "A third party tells you your ex is still in love with you.",
+                choices: [
+                    { text: "Thank them for the information but move on", result: "You're not letting hearsay affect your healing.", effect: "positive", lifeChange: 0 },
+                    { text: "Contact your ex to discuss it", result: "This could reopen communication you've closed. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask the third party for more details", result: "You're getting involved in unnecessary drama.", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 19
+            {
+                scenario: "Your ex asks to borrow money, promising it's urgent.",
+                choices: [
+                    { text: "Politely decline, explaining boundaries", result: "You're protecting yourself from potential manipulation.", effect: "positive", lifeChange: 0 },
+                    { text: "Lend them the money", result: "This could create an unhealthy dependency. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Offer alternative help instead", result: "You're being kind without crossing boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 20
+            {
+                scenario: "You dream about your ex and wake up feeling emotional.",
+                choices: [
+                    { text: "Acknowledge the feelings but continue your day", result: "Dreams are just dreams. You're handling this maturely.", effect: "positive", lifeChange: 0 },
+                    { text: "Text your ex about the dream", result: "This could reopen communication you've closed. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Call a friend to talk about it", result: "Reaching out for support is healthy.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 21
+            {
+                scenario: "Your ex likes one of your old photos on social media.",
+                choices: [
+                    { text: "Ignore it completely", result: "You're not giving attention to small gestures.", effect: "positive", lifeChange: 0 },
+                    { text: "Like one of their photos back", result: "This could start a cycle of interaction. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Message them asking why they liked it", result: "This might give them more attention than they deserve.", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 22
+            {
+                scenario: "A friend suggests you should get back with your ex.",
+                choices: [
+                    { text: "Explain why that's not a good idea", result: "You're standing firm in your decision. Good for you.", effect: "positive", lifeChange: 0 },
+                    { text: "Consider their advice", result: "Letting others influence your healing can be harmful. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Change the subject", result: "You're avoiding the conversation without confrontation.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 23
+            {
+                scenario: "You see your ex's car parked outside your home.",
+                choices: [
+                    { text: "Call them and ask them to leave", result: "You're addressing the situation directly.", effect: "positive", lifeChange: 0 },
+                    { text: "Go outside to confront them", result: "This could escalate the situation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Wait for them to leave on their own", result: "Sometimes avoiding confrontation is best.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 24
+            {
+                scenario: "Your ex sends you a song that reminds them of you.",
+                choices: [
+                    { text: "Listen to it once and move on", result: "You're acknowledging the gesture without overinvesting.", effect: "positive", lifeChange: 0 },
+                    { text: "Add it to your playlist and listen repeatedly", result: "This could stall your healing process. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Delete it without listening", result: "You're protecting your emotional space.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 25
+            {
+                scenario: "You're invited to a wedding where your ex will be a guest.",
+                choices: [
+                    { text: "Attend and be prepared to be civil", result: "You're not letting your ex control your social life.", effect: "positive", lifeChange: 0 },
+                    { text: "Decline the invitation", result: "You're prioritizing your comfort. Understandable.", effect: "neutral", lifeChange: 0 },
+                    { text: "Ask the couple to uninvite your ex", result: "This puts others in an awkward position. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 26
+            {
+                scenario: "Your ex comments on your social media post.",
+                choices: [
+                    { text: "Like the comment but don't respond", result: "You're acknowledging without engaging deeply.", effect: "positive", lifeChange: 0 },
+                    { text: "Respond with a friendly message", result: "This could restart a conversation you're avoiding. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Delete the comment", result: "You're controlling your online space.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 27
+            {
+                scenario: "A third party confesses they liked you even when you were with your ex.",
+                choices: [
+                    { text: "Thank them but explain you're not ready to date", result: "You're being honest while setting boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Explore this new connection", result: "This might be a rebound situation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask why they didn't speak up sooner", result: "This could lead to unnecessary drama.", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 28
+            {
+                scenario: "Your ex asks for your help with a problem only you can solve.",
+                choices: [
+                    { text: "Offer minimal help without reopening communication", result: "You're being helpful without overstepping boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Spend significant time helping them", result: "This could blur boundaries and restart attachment. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to help", result: "You're protecting your emotional energy.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 29
+            {
+                scenario: "You find old gifts from your ex while cleaning.",
+                choices: [
+                    { text: "Donate or discard them", result: "You're making space for new things in your life.", effect: "positive", lifeChange: 0 },
+                    { text: "Keep them as memories", result: "Holding onto physical items can stall healing. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Return them to your ex", result: "This could reopen communication you've closed.", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 30
+            {
+                scenario: "Your ex's new partner reaches out to you on social media.",
+                choices: [
+                    { text: "Respond politely but keep distance", result: "You're being mature without overinvesting.", effect: "positive", lifeChange: 0 },
+                    { text: "Ignore the message", result: "Sometimes silence is the best response.", effect: "neutral", lifeChange: 0 },
+                    { text: "Share your feelings about your ex", result: "This could create unnecessary drama. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 31
+            {
+                scenario: "You hear through the grapevine that your ex is having a hard time.",
+                choices: [
+                    { text: "Send a brief message of support", result: "You're showing compassion without overstepping.", effect: "positive", lifeChange: 0 },
+                    { text: "Reach out to offer help", result: "This could pull you back into their life. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Do nothing, it's not your business anymore", result: "You're respecting the boundaries of your breakup.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 32
+            {
+                scenario: "Your ex tags you in a meme on social media.",
+                choices: [
+                    { text: "Unlike the post and move on", result: "You're not giving attention to small gestures.", effect: "positive", lifeChange: 0 },
+                    { text: "Engage with the post", result: "This could encourage more interaction. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask them not to tag you", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 33
+            {
+                scenario: "A friend wants to set you up with someone who knows your ex.",
+                choices: [
+                    { text: "Explain you'd prefer someone outside that circle", result: "You're being honest about your comfort level.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to the setup", result: "This could create an awkward situation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask for more time before deciding", result: "You're not rushing into a potentially uncomfortable situation.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 34
+            {
+                scenario: "Your ex sends you a 'thinking of you' text late at night.",
+                choices: [
+                    { text: "Don't respond until morning, if at all", result: "You're not giving in to late-night emotional manipulation.", effect: "positive", lifeChange: 0 },
+                    { text: "Respond immediately", result: "This could encourage more late-night contacts. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Turn off your phone", result: "You're protecting your peace and sleep.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 35
+            {
+                scenario: "You run into your ex while on a date with someone new.",
+                choices: [
+                    { text: "Acknowledge your ex briefly and focus on your date", result: "You're prioritizing your present over your past.", effect: "positive", lifeChange: 0 },
+                    { text: "Leave the date early", result: "You're letting your past control your present. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Introduce your date to your ex", result: "This could create an incredibly awkward situation.", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 36
+            {
+                scenario: "Your ex asks if you can keep their pet for a while.",
+                choices: [
+                    { text: "Suggest alternative arrangements for the pet", result: "You're being helpful without taking on responsibility.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to keep the pet", result: "This could create ongoing contact and obligation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline without explanation", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 37
+            {
+                scenario: "You see your ex has moved on quickly with someone new.",
+                choices: [
+                    { text: "Focus on your own healing journey", result: "Everyone moves at their own pace. You're doing what's right for you.", effect: "positive", lifeChange: 0 },
+                    { text: "Confront them about moving on so fast", result: "This shows you're still invested in their life. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Try to make them jealous", result: "Games like this only hurt you more. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 38
+            {
+                scenario: "Your ex sends you a friend request on social media.",
+                choices: [
+                    { text: "Decline the request", result: "You're protecting your online space from potential drama.", effect: "positive", lifeChange: 0 },
+                    { text: "Accept the request", result: "This could give them access to your personal life. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Leave it pending indefinitely", result: "You're avoiding a decision without burning bridges.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 39
+            {
+                scenario: "A third party tells you your ex is talking badly about you.",
+                choices: [
+                    { text: "Thank them for the information and let it go", result: "You're not letting gossip affect your peace.", effect: "positive", lifeChange: 0 },
+                    { text: "Confront your ex about what they said", result: "This could escalate the situation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Start talking badly about your ex in return", result: "Fighting fire with fire only creates more flames. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 40
+            {
+                scenario: "Your ex asks to meet to 'clear the air'.",
+                choices: [
+                    { text: "Suggest communicating through text instead", result: "You're open to communication while maintaining boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to meet in a public place", result: "This could reopen emotional wounds. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline the meeting", result: "You're protecting your emotional well-being.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 41
+            {
+                scenario: "You find yourself missing your ex late at night.",
+                choices: [
+                    { text: "Acknowledge the feeling but focus on self-care", result: "Missing someone is normal, but you're handling it healthily.", effect: "positive", lifeChange: 0 },
+                    { text: "Text or call your ex", result: "Acting on late-night emotions rarely leads to good decisions. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Distract yourself with social media", result: "This might lead to seeing things that upset you more. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 42
+            {
+                scenario: "Your ex's birthday is coming up.",
+                choices: [
+                    { text: "Do nothing, it's not your responsibility anymore", result: "You're respecting the boundaries of your breakup.", effect: "positive", lifeChange: 0 },
+                    { text: "Send a brief happy birthday message", result: "This could restart communication you've closed. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask mutual friends what they're doing for it", result: "You're still too invested in their life. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 43
+            {
+                scenario: "A third party flirts with you at a social event.",
+                choices: [
+                    { text: "Enjoy the attention but be clear about your boundaries", result: "You're having fun while maintaining your standards.", effect: "positive", lifeChange: 0 },
+                    { text: "Immediately pursue something with this person", result: "This might be a rebound situation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Compare them to your ex", result: "Comparing new people to your ex isn't fair to anyone. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 44
+            {
+                scenario: "Your ex asks for your opinion on something important.",
+                choices: [
+                    { text: "Give a brief, neutral response", result: "You're being helpful without overinvesting.", effect: "positive", lifeChange: 0 },
+                    { text: "Spend significant time helping them decide", result: "This could create emotional dependency. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to give your opinion", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 45
+            {
+                scenario: "You see your ex has liked several of your recent social media posts.",
+                choices: [
+                    { text: "Continue posting as normal", result: "You're not letting their attention change your behavior.", effect: "positive", lifeChange: 0 },
+                    { text: "Post things specifically to get their attention", result: "This shows you're still seeking their validation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Make your social media private", result: "You're controlling who sees your content.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 46
+            {
+                scenario: "Your ex sends you a photo of a place you both loved.",
+                choices: [
+                    { text: "Acknowledge the memory briefly and move on", result: "You're not dwelling on the past.", effect: "positive", lifeChange: 0 },
+                    { text: "Share your own memories of that place", result: "This could reopen emotional connections. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask why they sent it", result: "This might give them more attention than they deserve.", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 47
+            {
+                scenario: "A friend asks if you'd be okay with your ex coming to a group event.",
+                choices: [
+                    { text: "Be honest about your comfort level", result: "You're communicating your needs clearly.", effect: "positive", lifeChange: 0 },
+                    { text: "Say you're fine even if you're not", result: "Suppressing your feelings isn't healthy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to attend if your ex will be there", result: "You're prioritizing your peace of mind.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 48
+            {
+                scenario: "Your ex texts you saying they made a mistake breaking up.",
+                choices: [
+                    { text: "Acknowledge their feelings but stand by your decision", result: "You're being compassionate while firm in your boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to talk about getting back together", result: "This could reopen old wounds. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ignore the message", result: "Sometimes silence is the clearest answer.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 49
+            {
+                scenario: "You run into your ex's family at the grocery store.",
+                choices: [
+                    { text: "Exchange pleasantries briefly and move on", result: "You're being polite without overinvesting.", effect: "positive", lifeChange: 0 },
+                    { text: "Avoid them by leaving the store", result: "You're letting your ex control your daily life. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask how your ex is doing", result: "This shows you're still invested in their life. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 50
+            {
+                scenario: "Your ex asks if you can recommend them for a job at your workplace.",
+                choices: [
+                    { text: "Provide a professional reference if deserved", result: "You're being professional without overstepping personal boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Decline to recommend them", result: "You're protecting your work environment from potential drama.", effect: "neutral", lifeChange: 0 },
+                    { text: "Recommend them enthusiastically to reconnect", result: "Mixing professional and personal boundaries can be messy. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 51
+            {
+                scenario: "Your ex sends you a 'good morning' text.",
+                choices: [
+                    { text: "Respond with a simple 'good morning' and nothing more", result: "You're being polite without encouraging more conversation.", effect: "positive", lifeChange: 0 },
+                    { text: "Start a full conversation", result: "This could become a daily habit that's hard to break. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Don't respond", result: "You're not encouraging daily contact.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 52
+            {
+                scenario: "A third party asks you for details about your relationship with your ex.",
+                choices: [
+                    { text: "Decline to share private information", result: "You're protecting your privacy and your ex's.", effect: "positive", lifeChange: 0 },
+                    { text: "Share everything openly", result: "Oversharing can create gossip and drama. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Share only negative things about your ex", result: "Speaking poorly of your ex only reflects badly on you. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 53
+            {
+                scenario: "Your ex asks to borrow something of sentimental value.",
+                choices: [
+                    { text: "Offer to help them find a replacement instead", result: "You're being helpful without giving up something meaningful.", effect: "positive", lifeChange: 0 },
+                    { text: "Lend them the item", result: "This could create emotional attachment to the object. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline without explanation", result: "You're setting boundaries with your possessions.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 54
+            {
+                scenario: "You see your ex has unblocked you on social media.",
+                choices: [
+                    { text: "Continue with your current social media habits", result: "You're not letting their actions change your behavior.", effect: "positive", lifeChange: 0 },
+                    { text: "Block them back", result: "This could escalate the situation unnecessarily.", effect: "negative", lifeChange: -1 },
+                    { text: "Reach out to ask why they unblocked you", result: "This gives them attention they might not deserve. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 55
+            {
+                scenario: "Your ex invites you to a family event they're attending.",
+                choices: [
+                    { text: "Politely decline the invitation", result: "You're avoiding potentially uncomfortable situations.", effect: "positive", lifeChange: 0 },
+                    { text: "Attend but keep interactions minimal", result: "This could create awkwardness for everyone involved. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask if your ex will be okay with you attending", result: "You're giving them control over your decisions. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 56
+            {
+                scenario: "A third party confesses they've had feelings for you since before your breakup.",
+                choices: [
+                    { text: "Explain you need time before considering anything new", result: "You're being honest about your emotional state.", effect: "positive", lifeChange: 0 },
+                    { text: "Immediately start dating this person", result: "This might be a rebound situation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask why they waited until now to say something", result: "This could lead to unnecessary drama.", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 57
+            {
+                scenario: "Your ex sends you a link to something they know you'd like.",
+                choices: [
+                    { text: "Acknowledge it briefly and move on", result: "You're appreciating the gesture without overinvesting.", effect: "positive", lifeChange: 0 },
+                    { text: "Engage in a long conversation about it", result: "This could rebuild emotional connections. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ignore it completely", result: "You're not encouraging continued communication.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 58
+            {
+                scenario: "You find yourself comparing everyone you date to your ex.",
+                choices: [
+                    { text: "Focus on the unique qualities of new people", result: "You're giving new connections a fair chance.", effect: "positive", lifeChange: 0 },
+                    { text: "Stop dating altogether", result: "Letting your past control your future isn't healthy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Tell your dates about your ex", result: "This is unfair to new people you're meeting. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 59
+            {
+                scenario: "Your ex asks if you can help them move.",
+                choices: [
+                    { text: "Suggest they hire professional movers instead", result: "You're being helpful without overstepping boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to help them move", result: "This could create emotional and physical closeness. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline without explanation", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 60
+            {
+                scenario: "Your ex's new partner posts something negative about you online.",
+                choices: [
+                    { text: "Ignore it completely", result: "Not engaging is often the best response to online drama.", effect: "positive", lifeChange: 0 },
+                    { text: "Respond defensively", result: "This could escalate the situation. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask your ex to control their partner", result: "This puts your ex in an awkward position and gives them power. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 61
+            {
+                scenario: "Your ex texts you on a holiday.",
+                choices: [
+                    { text: "Send a brief, polite response", result: "You're acknowledging the holiday without encouraging more.", effect: "positive", lifeChange: 0 },
+                    { text: "Engage in a long conversation", result: "This could become a holiday tradition that's hard to break. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Don't respond", result: "You're not encouraging holiday communication.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 62
+            {
+                scenario: "A friend suggests you and your ex would make good business partners.",
+                choices: [
+                    { text: "Explain why mixing business and personal history is unwise", result: "You're setting clear boundaries about professional relationships.", effect: "positive", lifeChange: 0 },
+                    { text: "Consider the business opportunity", result: "Mixing business with an ex can be messy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask your ex what they think", result: "This gives them influence over your professional decisions. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 63
+            {
+                scenario: "Your ex asks if you can pet-sit while they're on vacation.",
+                choices: [
+                    { text: "Suggest a professional pet-sitting service", result: "You're being helpful without taking on responsibility.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to pet-sit", result: "This could create obligation and emotional attachment. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline without explanation", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 64
+            {
+                scenario: "You see your ex has posted about being single again.",
+                choices: [
+                    { text: "Continue with your life as normal", result: "You're not letting their relationship status affect you.", effect: "positive", lifeChange: 0 },
+                    { text: "Reach out to see how they're doing", result: "This could reopen communication you've closed. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask mutual friends for details", result: "You're still too invested in their life. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 65
+            {
+                scenario: "Your ex sends you a photo of themselves looking particularly good.",
+                choices: [
+                    { text: "Acknowledge it briefly if you respond at all", result: "You're not feeding into potential fishing for compliments.", effect: "positive", lifeChange: 0 },
+                    { text: "Compliment them enthusiastically", result: "This could encourage more attention-seeking behavior. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Send a photo of yourself looking good too", result: "This turns into a game you shouldn't play. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 66
+            {
+                scenario: "A third party asks if you'd be comfortable with your ex attending an event you're organizing.",
+                choices: [
+                    { text: "Be honest about your preferences", result: "You're communicating your needs clearly.", effect: "positive", lifeChange: 0 },
+                    { text: "Say you're fine even if you're not", result: "Suppressing your feelings isn't healthy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Cancel the event to avoid the situation", result: "You're letting your ex control your life. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 67
+            {
+                scenario: "Your ex asks for your advice on a personal problem.",
+                choices: [
+                    { text: "Give brief, general advice", result: "You're being helpful without overinvesting emotionally.", effect: "positive", lifeChange: 0 },
+                    { text: "Spend significant time helping them work through it", result: "This could recreate emotional dependency. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to give advice", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 68
+            {
+                scenario: "You find yourself thinking about your ex during intimate moments with someone new.",
+                choices: [
+                    { text: "Focus on the present moment and your current partner", result: "You're actively choosing to be present with your new partner.", effect: "positive", lifeChange: 0 },
+                    { text: "Stop the intimate moment", result: "This could hurt your new partner and stall your healing. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Tell your new partner about your thoughts", result: "This is unfair and hurtful to your new partner. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 69
+            {
+                scenario: "Your ex sends you a 'just checking in' text.",
+                choices: [
+                    { text: "Respond briefly and positively", result: "You're acknowledging without encouraging more.", effect: "positive", lifeChange: 0 },
+                    { text: "Engage in a deep conversation", result: "This could become a regular habit that's hard to break. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Don't respond", result: "You're not encouraging continued communication.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 70
+            {
+                scenario: "A third party tells you your ex is bragging about their new life without you.",
+                choices: [
+                    { text: "Focus on your own happiness and success", result: "You're not letting their behavior affect your self-worth.", effect: "positive", lifeChange: 0 },
+                    { text: "Try to one-up their achievements", result: "Competing with your ex is unhealthy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Confront them about their bragging", result: "This shows you're still paying attention to their life. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 71
+            {
+                scenario: "Your ex asks if you can help them with a project you used to work on together.",
+                choices: [
+                    { text: "Offer minimal guidance without direct involvement", result: "You're being helpful without overstepping boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to work closely with them on it", result: "This could recreate old dynamics and dependencies. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to help at all", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 72
+            {
+                scenario: "You see your ex has deleted all photos of you from their social media.",
+                choices: [
+                    { text: "Respect their decision to move on", result: "You're acknowledging their right to curate their online presence.", effect: "positive", lifeChange: 0 },
+                    { text: "Confront them about deleting the photos", result: "This shows you're still monitoring their online activity. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Delete all photos of them from your social media too", result: "Reacting emotionally to their actions isn't healthy. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 73
+            {
+                scenario: "A friend asks if you'd be okay with your ex joining your regular social group.",
+                choices: [
+                    { text: "Express your concerns about the situation", result: "You're communicating your needs honestly.", effect: "positive", lifeChange: 0 },
+                    { text: "Say you're fine even if you're not", result: "Suppressing your feelings isn't healthy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Stop attending the group activities", result: "You're letting your ex control your social life. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 74
+            {
+                scenario: "Your ex sends you a 'good night' text.",
+                choices: [
+                    { text: "Respond with a simple 'good night' and nothing more", result: "You're being polite without encouraging more conversation.", effect: "positive", lifeChange: 0 },
+                    { text: "Start a full conversation", result: "This could become a nightly habit that's hard to break. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Don't respond", result: "You're not encouraging daily contact.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 75
+            {
+                scenario: "You hear your ex is telling people you were the problem in the relationship.",
+                choices: [
+                    { text: "Focus on your own growth and let it go", result: "You're not letting their version of events affect you.", effect: "positive", lifeChange: 0 },
+                    { text: "Tell your side of the story to everyone", result: "This creates unnecessary drama and keeps you stuck. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Confront your ex about what they're saying", result: "This gives them power over your emotions. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 76
+            {
+                scenario: "Your ex asks if you can recommend a therapist for them.",
+                choices: [
+                    { text: "Provide a general resource without personal recommendation", result: "You're being helpful without overstepping boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Offer to connect them with your therapist", result: "This creates an unhealthy connection. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to help", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 77
+            {
+                scenario: "You see your ex has started dating someone who looks like you.",
+                choices: [
+                    { text: "Recognize this says more about them than you", result: "You're not taking their choices personally.", effect: "positive", lifeChange: 0 },
+                    { text: "Confront them about it", result: "This shows you're still paying attention to their dating life. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Try to make them jealous by dating someone like them", result: "Games like this only hurt you more. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 78
+            {
+                scenario: "A third party asks if you'd ever consider getting back with your ex.",
+                choices: [
+                    { text: "Be honest about your current feelings without drama", result: "You're communicating your truth clearly.", effect: "positive", lifeChange: 0 },
+                    { text: "Say you would if they asked", result: "This keeps you emotionally unavailable for new relationships. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Say you never would under any circumstances", result: "Absolute statements often don't reflect true feelings. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 79
+            {
+                scenario: "Your ex sends you a photo of a pet you shared.",
+                choices: [
+                    { text: "Acknowledge the photo briefly if you respond", result: "You're not dwelling on shared memories.", effect: "positive", lifeChange: 0 },
+                    { text: "Ask for updates about the pet", result: "This could create ongoing emotional connection. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask to visit the pet", result: "This could reopen emotional wounds. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 80
+            {
+                scenario: "Your ex asks if you can help them with a job application.",
+                choices: [
+                    { text: "Offer general advice without specific help", result: "You're being helpful without overstepping boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Spend significant time helping them perfect it", result: "This could create obligation and dependency. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to help", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 81
+            {
+                scenario: "You find yourself dreaming about your ex regularly.",
+                choices: [
+                    { text: "Acknowledge dreams as your mind processing emotions", result: "You're not giving dreams more power than they deserve.", effect: "positive", lifeChange: 0 },
+                    { text: "Contact your ex to tell them about the dreams", result: "This could reopen communication you've closed. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Try to interpret the dreams for hidden meanings", result: "Overanalyzing dreams can keep you stuck in the past. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 82
+            {
+                scenario: "Your ex sends you a 'miss you' text on a special day.",
+                choices: [
+                    { text: "Acknowledge the day briefly if you respond", result: "You're not giving power to emotional manipulation.", effect: "positive", lifeChange: 0 },
+                    { text: "Engage in a deep conversation about your feelings", result: "This could reopen emotional wounds. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Don't respond", result: "You're not encouraging emotional manipulation.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 83
+            {
+                scenario: "A third party tells you your ex is struggling after the breakup.",
+                choices: [
+                    { text: "Acknowledge their struggle without getting involved", result: "You're showing compassion without overstepping.", effect: "positive", lifeChange: 0 },
+                    { text: "Reach out to offer support", result: "This could pull you back into their life. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Feel guilty about moving on", result: "You're responsible for your own healing, not theirs. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 84
+            {
+                scenario: "Your ex asks if you can keep a secret for them.",
+                choices: [
+                    { text: "Decline to be involved in their secrets", result: "You're maintaining clear boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to keep the secret", result: "This creates an inappropriate level of intimacy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask why they're telling you", result: "This gives them attention they might not deserve. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 85
+            {
+                scenario: "You see your ex has posted about being happy and successful.",
+                choices: [
+                    { text: "Be genuinely happy for them", result: "You're not letting their success affect your self-worth.", effect: "positive", lifeChange: 0 },
+                    { text: "Feel inadequate about your own life", result: "Comparing yourself to others is unhealthy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Post about your own success to compete", result: "Competing with your ex keeps you stuck. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 86
+            {
+                scenario: "Your ex asks if you can help them move on from you.",
+                choices: [
+                    { text: "Suggest they seek professional help or support from friends", result: "You're being helpful without taking inappropriate responsibility.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to help them move on", result: "This creates an unhealthy dynamic. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Tell them it's not your responsibility anymore", result: "While true, this could be said more gently.", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 87
+            {
+                scenario: "A third party asks if you'd ever date your ex again.",
+                choices: [
+                    { text: "Be honest about your current feelings without drama", result: "You're communicating your truth clearly.", effect: "positive", lifeChange: 0 },
+                    { text: "Say you would if they changed", result: "This keeps you emotionally unavailable for new relationships. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Say you never would under any circumstances", result: "Absolute statements often don't reflect true feelings. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 88
+            {
+                scenario: "Your ex sends you a photo of a place you talked about visiting together.",
+                choices: [
+                    { text: "Acknowledge the photo briefly if you respond", result: "You're not dwelling on shared dreams.", effect: "positive", lifeChange: 0 },
+                    { text: "Ask if they went there alone or with someone", result: "This shows you're still invested in their life. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Share that you visited there without them", result: "This could come across as competitive. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 89
+            {
+                scenario: "Your ex asks if you can help them with a personal problem.",
+                choices: [
+                    { text: "Suggest they talk to a professional or close friend", result: "You're being helpful without overstepping boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Offer detailed advice and support", result: "This could recreate emotional dependency. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to help", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 90
+            {
+                scenario: "You see your ex has posted about being in a new relationship.",
+                choices: [
+                    { text: "Focus on your own healing journey", result: "You're not letting their relationship status affect you.", effect: "positive", lifeChange: 0 },
+                    { text: "Analyze the new partner compared to yourself", result: "Comparing yourself to others is unhealthy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Reach out to congratulate them", result: "This could reopen communication you've closed. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 91
+            {
+                scenario: "Your ex sends you a 'thinking of you' text on your birthday.",
+                choices: [
+                    { text: "Send a brief thank you if you respond", result: "You're acknowledging without encouraging more.", effect: "positive", lifeChange: 0 },
+                    { text: "Engage in a deep conversation", result: "This could become a birthday tradition that's hard to break. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Don't respond", result: "You're not encouraging birthday communication.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 92
+            {
+                scenario: "A third party tells you your ex is saying they want you back.",
+                choices: [
+                    { text: "Focus on what you want, not what they want", result: "You're prioritizing your own feelings over theirs.", effect: "positive", lifeChange: 0 },
+                    { text: "Contact your ex to discuss it", result: "This could reopen communication you've closed. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Wait for them to contact you directly", result: "You're still waiting for their move instead of making your own. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 93
+            {
+                scenario: "Your ex asks if you can help them with a family matter.",
+                choices: [
+                    { text: "Suggest they talk to their own family or professionals", result: "You're being helpful without overstepping boundaries.", effect: "positive", lifeChange: 0 },
+                    { text: "Get involved in their family issues", result: "This creates inappropriate involvement. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to help", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 94
+            {
+                scenario: "You see your ex has posted about missing someone.",
+                choices: [
+                    { text: "Assume it's not about you and move on", result: "You're not making everything about you.", effect: "positive", lifeChange: 0 },
+                    { text: "Analyze if it might be about you", result: "Overanalyzing their posts keeps you stuck. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask if the post is about you", result: "This gives them attention they might not deserve. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 95
+            {
+                scenario: "Your ex sends you a 'hope you're okay' text.",
+                choices: [
+                    { text: "Respond briefly that you're fine", result: "You're acknowledging without encouraging more.", effect: "positive", lifeChange: 0 },
+                    { text: "Share details about how you're really doing", result: "This could create emotional intimacy you're avoiding. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Don't respond", result: "You're not encouraging continued communication.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 96
+            {
+                scenario: "A third party asks if you'd ever be friends with your ex.",
+                choices: [
+                    { text: "Be honest about what you think is possible", result: "You're communicating your truth clearly.", effect: "positive", lifeChange: 0 },
+                    { text: "Say you'd be friends if they wanted", result: "This keeps you emotionally unavailable for new relationships. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Say you never could be friends", result: "Absolute statements often don't reflect true feelings. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 97
+            {
+                scenario: "Your ex asks if you can help them with a health issue.",
+                choices: [
+                    { text: "Suggest they consult medical professionals", result: "You're being helpful without taking inappropriate responsibility.", effect: "positive", lifeChange: 0 },
+                    { text: "Offer detailed advice and support", result: "This creates an inappropriate level of intimacy. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to help", result: "You're setting clear boundaries.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 98
+            {
+                scenario: "You see your ex has posted about being alone and lonely.",
+                choices: [
+                    { text: "Recognize this as their journey, not yours", result: "You're not taking responsibility for their happiness.", effect: "positive", lifeChange: 0 },
+                    { text: "Reach out to offer support", result: "This could pull you back into their life. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Post about how happy you are alone", result: "This could come across as insensitive. -1 life", effect: "negative", lifeChange: -1 }
+                ]
+            },
+            // Level 99
+            {
+                scenario: "Your ex sends you a 'can we talk?' text.",
+                choices: [
+                    { text: "Respond with 'About what?' to gauge the importance", result: "You're being cautious without completely shutting down communication.", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to talk without asking what it's about", result: "This could lead to conversations you're not ready for. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Decline to talk", result: "You're protecting your emotional energy.", effect: "neutral", lifeChange: 0 }
+                ]
+            },
+            // Level 100
+            {
+                scenario: "Your ex asks if you want to meet to 'talk about us'.",
+                choices: [
+                    { text: "Say you've moved on and wish them well", result: "You're staying true to your healing journey. Congratulations on completing all 100 levels!", effect: "positive", lifeChange: 0 },
+                    { text: "Agree to meet to hear what they have to say", result: "This could reopen old wounds. -1 life", effect: "negative", lifeChange: -1 },
+                    { text: "Ask what they want to talk about first", result: "You're being cautious while potentially leaving the door open.", effect: "neutral", lifeChange: 0 }
+                ]
+            }
+        ];
+
+        // DOM elements
+        const currentLevelElement = document.getElementById('currentLevel');
+        const progressBar = document.getElementById('progressBar');
+        const scenarioText = document.getElementById('scenarioText');
+        const choicesContainer = document.getElementById('choicesContainer');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultText = document.getElementById('resultText');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const gameContent = document.getElementById('gameContent');
+        const gameOver = document.getElementById('gameOver');
+        const finalLevel = document.getElementById('finalLevel');
+        const restartBtn = document.getElementById('restartBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const aiVoiceIndicator = document.getElementById('aiVoiceIndicator');
+
+        // Initialize game
+        function initGame() {
+            currentLevel = 1;
+            lives = 3;
+            updateLivesDisplay();
+            loadLevel(currentLevel);
+            gameContent.style.display = 'block';
+            gameOver.style.display = 'none';
+            updateProgressBar();
+            speakText("Welcome to He's Just Like My Ex. Navigate through relationship scenarios and make wise choices to move on from your ex.");
+        }
+
+        // Load level
+        function loadLevel(level) {
+            const scenario = gameScenarios[level - 1];
+            
+            currentLevelElement.textContent = level;
+            scenarioText.textContent = scenario.scenario;
+            
+            // Clear previous choices
+            choicesContainer.innerHTML = '';
+            
+            // Add choices
+            scenario.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                
+                // Add special class based on effect
+                if (choice.effect === 'negative') {
+                    button.classList.add('danger');
+                } else if (choice.effect === 'positive') {
+                    button.classList.add('success');
+                }
+                
+                button.textContent = choice.text;
+                button.addEventListener('click', () => makeChoice(choice));
+                choicesContainer.appendChild(button);
+            });
+            
+            // Hide result container
+            resultContainer.style.display = 'none';
+            
+            // Speak scenario
+            speakText(scenario.scenario);
+        }
+
+        // Make choice
+        function makeChoice(choice) {
+            // Update lives
+            lives += choice.lifeChange;
+            updateLivesDisplay();
+            
+            // Show result
+            resultText.textContent = choice.result;
+            resultContainer.className = 'result-container result-' + choice.effect;
+            resultContainer.style.display = 'block';
+            
+            // Disable choice buttons
+            const choiceButtons = document.querySelectorAll('.choice-btn');
+            choiceButtons.forEach(button => {
+                button.disabled = true;
+                button.style.opacity = '0.7';
+            });
+            
+            // Play sound effect
+            if (soundEnabled) {
+                sounds[choice.effect].play();
+            }
+            
+            // Speak result
+            speakText(choice.result);
+            
+            // Check if game over
+            if (lives <= 0) {
+                setTimeout(() => {
+                    endGame();
+                }, 2000);
+            } else {
+                // Show next level button
+                nextLevelBtn.style.display = 'inline-block';
+                
+                // Play next level sound
+                if (soundEnabled) {
+                    setTimeout(() => {
+                        sounds.nextLevel.play();
+                    }, 1000);
+                }
+            }
+        }
+
+        // Update lives display
+        function updateLivesDisplay() {
+            for (let i = 1; i <= 3; i++) {
+                const lifeElement = document.getElementById('life' + i);
+                if (i <= lives) {
+                    lifeElement.textContent = '❤️';
+                    lifeElement.style.opacity = '1';
+                } else {
+                    lifeElement.textContent = '💔';
+                    lifeElement.style.opacity = '0.5';
+                }
+            }
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progress = (currentLevel / 100) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        // End game
+        function endGame() {
+            gameContent.style.display = 'none';
+            gameOver.style.display = 'block';
+            finalLevel.textContent = currentLevel;
+            
+            if (soundEnabled) {
+                sounds.gameOver.play();
+            }
+            
+            speakText("Game over. You've run out of lives. Remember, sometimes it's better to move on than to go back to the past.");
+        }
+
+        // Next level
+        function nextLevel() {
+            currentLevel++;
+            updateProgressBar();
+            loadLevel(currentLevel);
+        }
+
+        // Text-to-speech function
+        function speakText(text) {
+            if ('speechSynthesis' in window && soundEnabled) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 0.8;
+                
+                utterance.onstart = () => {
+                    aiVoiceIndicator.style.display = 'block';
+                };
+                
+                utterance.onend = () => {
+                    aiVoiceIndicator.style.display = 'none';
+                };
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+            
+            if (!soundEnabled) {
+                speechSynthesis.cancel();
+                aiVoiceIndicator.style.display = 'none';
+            }
+        }
+
+        // Event listeners
+        nextLevelBtn.addEventListener('click', nextLevel);
+        restartBtn.addEventListener('click', initGame);
+        soundToggle.addEventListener('click', toggleSound);
+
+        // Initialize game on load
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
